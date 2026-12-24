@@ -34,7 +34,7 @@ export default function Register() {
   return (
     <div className="page auth-page">
       <h1>Create account</h1>
-      <p className="lede">Join NG BABIES to track orders and save wishlist items.</p>
+      <p className="lede">Create an account to keep your details handy when you request custom native wear, corporate wear or wedding outfits.</p>
       <form className="panel auth-form" onSubmit={onSubmit}>
         <label className="field">
           <span>Name</span>

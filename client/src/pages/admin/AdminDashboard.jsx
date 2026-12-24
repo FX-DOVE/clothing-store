@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../../api/client.js';
-import { Loading, ErrorState, formatMoney } from '../../components/States.jsx';
+import { Loading, ErrorState } from '../../components/States.jsx';
+import { useSettings } from '../../context/SettingsContext.jsx';
 
 export default function AdminDashboard() {
+  const { settings } = useSettings();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -26,11 +29,17 @@ export default function AdminDashboard() {
   return (
     <div>
       <h2>Overview</h2>
+      {!settings.whatsapp && (
+        <div className="panel admin-notice">
+          <p><strong>WhatsApp number not set.</strong> Customers can send requests, but they will not be taken to WhatsApp until you add your number.</p>
+          <Link className="btn btn-secondary" to="/admin/settings">Add WhatsApp number</Link>
+        </div>
+      )}
       <div className="stats-grid">
-        <div className="panel stat-card"><p className="eyebrow">Revenue</p><p className="stat-value">{formatMoney(stats.revenue)}</p></div>
-        <div className="panel stat-card"><p className="eyebrow">Orders</p><p className="stat-value">{stats.orderCount}</p></div>
-        <div className="panel stat-card"><p className="eyebrow">Products</p><p className="stat-value">{stats.productCount}</p></div>
-        <div className="panel stat-card"><p className="eyebrow">Expenses</p><p className="stat-value">{formatMoney(stats.expenseTotal)}</p></div>
+        <Link to="/admin/styles" className="panel stat-card"><p className="eyebrow">Styles</p><p className="stat-value">{stats.productCount}</p></Link>
+        <Link to="/admin/requests" className="panel stat-card"><p className="eyebrow">Requests</p><p className="stat-value">{stats.requestCount ?? 0}</p></Link>
+        <Link to="/admin/requests" className="panel stat-card"><p className="eyebrow">New requests</p><p className="stat-value">{stats.newRequestCount ?? 0}</p></Link>
+        <div className="panel stat-card"><p className="eyebrow">Accounts</p><p className="stat-value">{stats.userCount}</p></div>
       </div>
     </div>
   );

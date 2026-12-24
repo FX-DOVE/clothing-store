@@ -3,8 +3,8 @@ import { api } from '../../api/client.js';
 import { Loading, ErrorState, formatMoney } from '../../components/States.jsx';
 
 const empty = {
-  name: '', brand: 'NG BABIES', category: 'tops', price: '', compareAtPrice: '',
-  description: '', sizes: '0-3M, 3-6M, 6-12M, 12-18M, 18-24M', colors: 'White, Cream, Sage, Blush, Sky Blue',
+  name: '', brand: '', category: 'men', price: '', compareAtPrice: '',
+  description: '', sizes: '', colors: '',
   featured: false, newSeason: false, exclusive: false,
 };
 
@@ -43,7 +43,7 @@ export default function AdminProducts() {
       name: p.name,
       brand: p.brand || '',
       category: p.category,
-      price: String(p.price),
+      price: p.price != null ? String(p.price) : '',
       compareAtPrice: p.compareAtPrice != null ? String(p.compareAtPrice) : '',
       description: p.description || '',
       sizes: (p.sizes || []).join(','),
@@ -119,7 +119,7 @@ export default function AdminProducts() {
     name: form.name,
     brand: form.brand,
     category: form.category,
-    price: Number(form.price),
+    price: form.price === '' ? '' : Number(form.price),
     compareAtPrice: form.compareAtPrice === '' ? '' : Number(form.compareAtPrice),
     description: form.description,
     sizes: form.sizes.split(',').map((s) => s.trim()).filter(Boolean),
@@ -146,7 +146,7 @@ export default function AdminProducts() {
   };
 
   const onDelete = async (id) => {
-    if (!confirm('Delete this product?')) return;
+    if (!confirm('Delete this style?')) return;
     await api.adminDeleteProduct(id);
     await load();
   };
@@ -156,32 +156,33 @@ export default function AdminProducts() {
 
   return (
     <div>
-      <h2>Products</h2>
+      <h2>Styles</h2>
       <form className="panel" onSubmit={onSubmit} style={{ marginBottom: '1.5rem' }}>
-        <h3>{editId ? 'Edit product' : 'Create product'}</h3>
+        <h3>{editId ? 'Edit style' : 'Add style'}</h3>
         <div className="field-row">
           <label className="field"><span>Name</span><input required name="name" value={form.name} onChange={onChange} /></label>
-          <label className="field"><span>Brand</span><input name="brand" value={form.brand} onChange={onChange} /></label>
+          <label className="field"><span>Brand / label (optional)</span><input name="brand" value={form.brand} onChange={onChange} /></label>
         </div>
         <div className="field-row">
           <label className="field">
             <span>Category</span>
             <select name="category" value={form.category} onChange={onChange}>
-              <option value="tops">tops</option>
-              <option value="bottoms">bottoms</option>
-              <option value="outerwear">outerwear</option>
-              <option value="accessories">accessories</option>
+              <option value="men">Men</option>
+              <option value="women">Women</option>
+              <option value="kids">Kids</option>
+              <option value="traditional">Traditional</option>
+              <option value="corporate">Corporate</option>
             </select>
           </label>
-          <label className="field"><span>Price</span><input required type="number" step="0.01" name="price" value={form.price} onChange={onChange} /></label>
+          <label className="field"><span>Starting price ₦ (optional)</span><input type="number" step="0.01" min="0" name="price" value={form.price} onChange={onChange} placeholder="Leave blank for 'Price on request'" /></label>
         </div>
-        <label className="field"><span>Compare-at price</span><input type="number" step="0.01" name="compareAtPrice" value={form.compareAtPrice} onChange={onChange} /></label>
-        <label className="field"><span>Description</span><input name="description" value={form.description} onChange={onChange} /></label>
-        <label className="field"><span>Sizes (comma)</span><input name="sizes" value={form.sizes} onChange={onChange} /></label>
-        <label className="field"><span>Colors (comma)</span><input name="colors" value={form.colors} onChange={onChange} /></label>
+        <label className="field"><span>Previous price ₦ (optional)</span><input type="number" step="0.01" name="compareAtPrice" value={form.compareAtPrice} onChange={onChange} /></label>
+        <label className="field"><span>Description</span><textarea rows={3} name="description" value={form.description} onChange={onChange} ></textarea></label>
+        <label className="field"><span>Sizes (comma separated, optional)</span><input name="sizes" value={form.sizes} onChange={onChange} /></label>
+        <label className="field"><span>Colours (comma separated, optional)</span><input name="colors" value={form.colors} onChange={onChange} /></label>
 
         <div className="field" style={{ marginBottom: '0.75rem' }}>
-          <span>Product images</span>
+          <span>Style images</span>
           <div className="field-row" style={{ alignItems: 'flex-end', gap: '0.5rem', marginTop: '0.35rem' }}>
             <label className="field" style={{ flex: 1 }}>
               <span>Image URL / link</span>
@@ -238,7 +239,7 @@ export default function AdminProducts() {
                 >
                   <img
                     src={src}
-                    alt={`Product ${idx + 1}`}
+                    alt={`Style ${idx + 1}`}
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
                   <button
@@ -292,7 +293,7 @@ export default function AdminProducts() {
               )}
               <div>
                 <strong>{p.name}</strong>
-                <p className="muted tiny">{p.category} · {formatMoney(p.price)}</p>
+                <p className="muted tiny">{p.category} · {p.price != null && p.price !== '' && Number(p.price) > 0 ? formatMoney(p.price) : 'Price on request'}</p>
               </div>
             </div>
             <div className="order-row-meta">

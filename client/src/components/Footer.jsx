@@ -1,19 +1,29 @@
 import { Link } from 'react-router-dom';
+import { useSettings, whatsappLink } from '../context/SettingsContext.jsx';
 
 export default function Footer() {
+  const { settings, brand } = useSettings();
+  const wa = whatsappLink(settings.whatsapp, `Hello ${brand}, I would like to ask about having an outfit made.`);
+  const ig = (settings.instagram || '').trim();
+  const igHref = ig ? (ig.startsWith('http') ? ig : `https://instagram.com/${ig.replace(/^@/, '')}`) : null;
   return (
     <footer className="site-footer">
       <div className="footer-inner">
         <div>
-          <p className="footer-brand">NG BABIES</p>
-          <p className="muted">Soft cotton baby clothes, rompers, and sets for newborns and toddlers, with nationwide delivery in Nigeria.</p>
+          <p className="footer-brand">{brand}</p>
+          <p className="muted">
+            {settings.tagline || 'Custom native wear, corporate wear and wedding outfits, sewn to your measurements.'}
+          </p>
+          {settings.location && <p className="muted tiny">{settings.location}</p>}
         </div>
         <div className="footer-links">
-          <Link to="/shop">Shop collection</Link>
-          <Link to="/shop?category=outerwear">Knitwear</Link>
-          <Link to="/cart">Bag</Link>
+          <Link to="/styles">Browse sample styles</Link>
+          <Link to="/styles?category=traditional">Traditional wear</Link>
+          <Link to="/request">Request a style</Link>
+          {wa && <a href={wa} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>}
+          {igHref && <a href={igHref} target="_blank" rel="noopener noreferrer">Instagram</a>}
         </div>
-        <p className="muted tiny">NG BABIES — baby clothes in Nigeria. Pay securely with Paystack.</p>
+        <p className="muted tiny">© {new Date().getFullYear()} {brand}. Custom tailoring, alterations and made-to-measure outfits in Nigeria.</p>
       </div>
     </footer>
   );

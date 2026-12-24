@@ -130,6 +130,15 @@ export const api = {
     request('/me/wishlist', { method: 'POST', body: JSON.stringify({ productId }) }),
   removeWishlist: (productId) => request(`/me/wishlist/${productId}`, { method: 'DELETE' }),
 
+  getSettings: () => request('/settings'),
+  adminUpdateSettings: (body) =>
+    request('/admin/settings', { method: 'PUT', body: JSON.stringify(body) }),
+  createRequest: (body) => request('/requests', { method: 'POST', body: JSON.stringify(body) }),
+  adminRequests: () => request('/admin/requests'),
+  adminUpdateRequest: (id, body) =>
+    request(`/admin/requests/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  adminDeleteRequest: (id) => request(`/admin/requests/${id}`, { method: 'DELETE' }),
+
   adminStats: () => request('/admin/stats'),
   adminProducts: () => request('/admin/products'),
   adminCreateProduct: (body) =>

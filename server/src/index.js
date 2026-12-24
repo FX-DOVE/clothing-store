@@ -7,8 +7,8 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { getDb, ensureSeeded } from './db.js';
-import { products as seedProducts, categories as seedCategories } from './seedData.js';
+import { getDb, ensureSeeded, getSettings, DEFAULT_SETTINGS } from './db.js';
+import { products as seedProducts, categories as seedCategories, CATALOG_VERSION } from './seedData.js';
 import { buildSeedUsers } from './seedUsers.js';
 import {
   hashPassword,
@@ -166,7 +166,7 @@ function setWishlistIds(db, userId, ids) {
   db.set('wishlists', wl).write();
 }
 
-ensureSeeded(seedProducts, seedCategories, buildSeedUsers());
+ensureSeeded(seedProducts, seedCategories, buildSeedUsers(), CATALOG_VERSION);
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'clothing-store-api' });
@@ -257,26 +257,27 @@ app.get('/api/products', (req, res) => {
   const db = getDb();
   let list = db.get('products').value().slice();
   const { category, q, minPrice, maxPrice, size, color, sort } = req.query;
-  if (category) list = list.filter((p) => p.category === category);
+  if (category) list = list.filter((p) => p.category === category || (Array.isArray(p.tags) && p.tags.includes(category)));
   if (q) {
     const term = String(q).toLowerCase();
     list = list.filter(
       (p) =>
         p.name.toLowerCase().includes(term) ||
-        p.description.toLowerCase().includes(term) ||
+        (p.description || '').toLowerCase().includes(term) ||
         p.category.toLowerCase().includes(term) ||
         (p.brand || '').toLowerCase().includes(term)
     );
   }
-  if (minPrice) list = list.filter((p) => p.price >= Number(minPrice));
-  if (maxPrice) list = list.filter((p) => p.price <= Number(maxPrice));
-  if (size) list = list.filter((p) => p.sizes.includes(size));
+  if (minPrice) list = list.filter((p) => p.price != null && p.price >= Number(minPrice));
+  if (maxPrice) list = list.filter((p) => p.price != null && p.price <= Number(maxPrice));
+  if (size) list = list.filter((p) => (p.sizes || []).includes(size));
   if (color)
     list = list.filter((p) =>
-      p.colors.map((c) => c.toLowerCase()).includes(String(color).toLowerCase())
+      (p.colors || []).map((c) => c.toLowerCase()).includes(String(color).toLowerCase())
     );
-  if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
-  else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+  const priceOf = (p) => (p.price == null || p.price === '' ? null : Number(p.price));
+  if (sort === 'price-asc') list.sort((a, b) => (priceOf(a) ?? Infinity) - (priceOf(b) ?? Infinity));
+  else if (sort === 'price-desc') list.sort((a, b) => (priceOf(b) ?? -Infinity) - (priceOf(a) ?? -Infinity));
   else if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
   else list.sort((a, b) => Number(b.featured) - Number(a.featured));
   res.json(list);
@@ -286,6 +287,14 @@ app.get('/api/products/:id', (req, res) => {
   const product = getDb().get('products').find({ id: req.params.id }).value();
   if (!product) return res.status(404).json({ error: 'Product not found' });
   res.json(product);
+});
+
+/* Styles = the sample gallery (same data as /api/products) */
+app.get('/api/styles', (req, res) => {
+  res.redirect(307, '/api/products' + (req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : ''));
+});
+app.get('/api/styles/:id', (req, res) => {
+  res.redirect(307, '/api/products/' + encodeURIComponent(req.params.id));
 });
 
 /* ——— Cart ——— */
@@ -741,6 +750,107 @@ app.delete('/api/me/wishlist/:productId', requireAuth, (req, res) => {
   res.json({ productIds: ids });
 });
 
+/* ——— Tailor settings ——— */
+const cleanWhatsapp = (v) => String(v || '').replace(/[^\d]/g, '');
+
+app.get('/api/settings', (_req, res) => {
+  res.json(getSettings());
+});
+
+app.put('/api/admin/settings', requireAdmin, (req, res) => {
+  const db = getDb();
+  const body = req.body || {};
+  const current = { ...DEFAULT_SETTINGS, ...(db.get('settings').value() || {}) };
+  const next = { ...current };
+  if (body.businessName !== undefined) {
+    const name = String(body.businessName).trim().slice(0, 80);
+    next.businessName = name || DEFAULT_SETTINGS.businessName;
+  }
+  for (const key of ['tagline', 'location', 'instagram']) {
+    if (body[key] !== undefined) next[key] = String(body[key] || '').trim().slice(0, 200);
+  }
+  if (body.whatsapp !== undefined) {
+    let num = cleanWhatsapp(body.whatsapp);
+    if (num.startsWith('0') && num.length === 11) num = '234' + num.slice(1); // Nigerian local format
+    if (num && (num.length < 10 || num.length > 15)) {
+      return res.status(400).json({ error: 'WhatsApp number must be in international format, e.g. 2348012345678' });
+    }
+    next.whatsapp = num;
+  }
+  db.set('settings', next).write();
+  res.json(getSettings());
+});
+
+/* ——— Style requests ——— */
+const clip = (v, n) => String(v || '').trim().slice(0, n);
+
+app.post('/api/requests', (req, res) => {
+  const db = getDb();
+  const body = req.body || {};
+  const name = clip(body.name, 100);
+  const phone = clip(body.phone, 30);
+  if (!name || !phone) return res.status(400).json({ error: 'Name and phone number are required' });
+  const style = body.styleId ? db.get('products').find({ id: String(body.styleId) }).value() : null;
+  const record = {
+    id: `r-${uuidv4().slice(0, 8)}`,
+    styleId: style ? style.id : clip(body.styleId, 60) || null,
+    styleName: style ? style.name : clip(body.styleName, 120) || 'General enquiry',
+    styleUrl: clip(body.styleUrl, 300),
+    name,
+    phone,
+    sizeNote: clip(body.sizeNote, 500),
+    fabric: clip(body.fabric, 300),
+    dateNeeded: clip(body.dateNeeded, 40),
+    notes: clip(body.notes, 1000),
+    status: 'new',
+    createdAt: new Date().toISOString(),
+  };
+  if (!db.has('requests').value()) db.set('requests', []).write();
+  db.get('requests').push(record).write();
+  const settings = getSettings();
+  let whatsappUrl = null;
+  if (settings.whatsapp) {
+    const lines = [record.styleId
+      ? `Hello ${settings.businessName}, I would like to request this style: ${record.styleName}.`
+      : `Hello ${settings.businessName}, I would like to request a custom design.`];
+    if (record.styleUrl) lines.push(`Style: ${record.styleUrl}`);
+    lines.push(`Name: ${record.name}`, `Phone: ${record.phone}`);
+    if (record.sizeNote) lines.push(`Size / measurements: ${record.sizeNote}`);
+    if (record.fabric) lines.push(`Preferred fabric / colour: ${record.fabric}`);
+    if (record.dateNeeded) lines.push(`Date needed: ${record.dateNeeded}`);
+    if (record.notes) lines.push(`Notes: ${record.notes}`);
+    whatsappUrl = `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+  res.status(201).json({ request: record, whatsappUrl, whatsappConfigured: Boolean(settings.whatsapp) });
+});
+
+app.get('/api/admin/requests', requireAdmin, (_req, res) => {
+  const db = getDb();
+  const list = (db.get('requests').value() || []).slice();
+  list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  res.json(list);
+});
+
+app.patch('/api/admin/requests/:id', requireAdmin, (req, res) => {
+  const db = getDb();
+  const existing = db.get('requests').find({ id: req.params.id }).value();
+  if (!existing) return res.status(404).json({ error: 'Request not found' });
+  const status = String((req.body || {}).status || '');
+  if (!['new', 'contacted', 'done'].includes(status)) {
+    return res.status(400).json({ error: 'status must be new, contacted or done' });
+  }
+  db.get('requests').find({ id: existing.id }).assign({ status, updatedAt: new Date().toISOString() }).write();
+  res.json(db.get('requests').find({ id: existing.id }).value());
+});
+
+app.delete('/api/admin/requests/:id', requireAdmin, (req, res) => {
+  const db = getDb();
+  const existing = db.get('requests').find({ id: req.params.id }).value();
+  if (!existing) return res.status(404).json({ error: 'Request not found' });
+  db.get('requests').remove({ id: req.params.id }).write();
+  res.json({ ok: true });
+});
+
 /* ——— Admin ——— */
 app.get('/api/admin/stats', requireAdmin, (_req, res) => {
   const db = getDb();
@@ -757,6 +867,8 @@ app.get('/api/admin/stats', requireAdmin, (_req, res) => {
     productCount: products.length,
     expenseTotal: Math.round(expenseTotal * 100) / 100,
     userCount: (db.get('users').value() || []).length,
+    requestCount: (db.get('requests').value() || []).length,
+    newRequestCount: (db.get('requests').value() || []).filter((r) => r.status === 'new').length,
   });
 });
 
@@ -778,20 +890,21 @@ app.get('/api/admin/products', requireAdmin, (_req, res) => {
 app.post('/api/admin/products', requireAdmin, (req, res) => {
   const db = getDb();
   const body = req.body || {};
-  if (!body.name || body.price == null || !body.category) {
-    return res.status(400).json({ error: 'name, price, and category are required' });
+  if (!body.name || !body.category) {
+    return res.status(400).json({ error: 'name and category are required' });
   }
   const product = {
     id: body.id || `p-${uuidv4().slice(0, 8)}`,
     name: body.name,
-    brand: body.brand || 'NG BABIES',
+    brand: body.brand || getSettings().businessName,
+    tags: Array.isArray(body.tags) ? body.tags : [],
     category: body.category,
-    price: Number(body.price),
+    price: body.price === '' || body.price == null ? null : Number(body.price),
     compareAtPrice: body.compareAtPrice ? Number(body.compareAtPrice) : undefined,
     description: body.description || '',
     sizes: body.sizes || ['S', 'M', 'L'],
     colors: body.colors || ['Black'],
-    images: body.images?.length ? body.images : [`https://picsum.photos/seed/${Date.now()}/800/1000`],
+    images: Array.isArray(body.images) ? body.images.filter(Boolean) : [],
     featured: Boolean(body.featured),
     newSeason: Boolean(body.newSeason),
     exclusive: Boolean(body.exclusive),
@@ -809,7 +922,7 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
     ...existing,
     ...body,
     id: existing.id,
-    price: body.price != null ? Number(body.price) : existing.price,
+    price: body.price === '' || body.price === null ? null : body.price != null ? Number(body.price) : existing.price,
     compareAtPrice:
       body.compareAtPrice != null && body.compareAtPrice !== ''
         ? Number(body.compareAtPrice)
@@ -968,7 +1081,7 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`NG BABIES API listening on:`);
+  console.log(`Tailor Studio API listening on:`);
   console.log(`  - Local:   http://localhost:${PORT}`);
   console.log(`  - Network: http://192.168.1.125:${PORT}`);
 });

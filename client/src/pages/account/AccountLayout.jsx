@@ -12,10 +12,6 @@ export default function AccountLayout() {
       <div className="account-layout">
         <nav className="account-nav" aria-label="Account">
           <NavLink to="/account" end>Overview</NavLink>
-          <NavLink to="/account/orders">Orders</NavLink>
-          <NavLink to="/account/purchases">Purchases</NavLink>
-          <NavLink to="/account/returns">Returns</NavLink>
-          <NavLink to="/account/wishlist">Wishlist</NavLink>
           {isAdmin && <NavLink to="/admin">Admin panel</NavLink>}
         </nav>
         <div className="account-content">

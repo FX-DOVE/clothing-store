@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    cssMinify: false,
+  },
   server: {
     host: true,
     port: 5173,

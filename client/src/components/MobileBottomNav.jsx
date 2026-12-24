@@ -1,5 +1,4 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 function HomeIcon() {
@@ -10,29 +9,22 @@ function HomeIcon() {
   );
 }
 
-function ShopIcon() {
+function StylesIcon() {
   return (
     <svg className="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="4" y="7" width="16" height="13" rx="1" />
-      <path d="M8 7V6a4 4 0 0 1 8 0v1" />
+      <rect x="4" y="4" width="7" height="7" rx="1" />
+      <rect x="13" y="4" width="7" height="7" rx="1" />
+      <rect x="4" y="13" width="7" height="7" rx="1" />
+      <rect x="13" y="13" width="7" height="7" rx="1" />
     </svg>
   );
 }
 
-function BagIcon() {
+function RequestIcon() {
   return (
     <svg className="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 8h12l-1 12H7L6 8z" />
-      <path d="M9 8V7a3 3 0 0 1 6 0v1" />
-    </svg>
-  );
-}
-
-function OrdersIcon() {
-  return (
-    <svg className="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M7 4h10v16H7z" />
-      <path d="M10 8h4M10 12h4M10 16h3" />
+      <path d="M4 5h16v11H9l-5 4V5z" />
+      <path d="M8 9h8M8 12h5" />
     </svg>
   );
 }
@@ -46,27 +38,21 @@ function ProfileIcon() {
   );
 }
 
-const HIDDEN_PREFIXES = ['/checkout', '/admin'];
+const HIDDEN_PREFIXES = ['/admin'];
 
 export default function MobileBottomNav() {
-  const { cart } = useCart();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { pathname } = useLocation();
 
   if (HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     return null;
   }
 
-  const ordersTo = user ? '/account/orders' : '/login';
-  const profileTo = user ? '/account' : '/login';
-  const bagCount = cart.itemCount || 0;
-
-  const shopActive = pathname.startsWith('/shop') || pathname.startsWith('/product');
-  const ordersActive = pathname.startsWith('/account/orders');
-  const profileActive =
-    (pathname.startsWith('/account') && !pathname.startsWith('/account/orders')) ||
-    pathname === '/login' ||
-    pathname === '/register';
+  const accountTo = isAdmin ? '/admin' : user ? '/account' : '/login';
+  const stylesActive = pathname.startsWith('/styles') || pathname.startsWith('/style/');
+  const requestActive = pathname.startsWith('/request');
+  const accountActive =
+    pathname.startsWith('/account') || pathname === '/login' || pathname === '/register';
 
   return (
     <nav className="mobile-bottom-nav" aria-label="App navigation">
@@ -74,24 +60,17 @@ export default function MobileBottomNav() {
         <HomeIcon />
         <span>Home</span>
       </NavLink>
-      <NavLink to="/shop" className={() => `tab-link${shopActive ? ' active' : ''}`}>
-        <ShopIcon />
-        <span>Shop</span>
+      <NavLink to="/styles" className={() => `tab-link${stylesActive ? ' active' : ''}`}>
+        <StylesIcon />
+        <span>Styles</span>
       </NavLink>
-      <NavLink to="/cart" className={({ isActive }) => `tab-link${isActive ? ' active' : ''}`}>
-        <span className="tab-icon-wrap">
-          <BagIcon />
-          {bagCount > 0 && <span className="tab-badge">{bagCount > 99 ? '99+' : bagCount}</span>}
-        </span>
-        <span>Bag</span>
+      <NavLink to="/request" className={() => `tab-link${requestActive ? ' active' : ''}`}>
+        <RequestIcon />
+        <span>Request</span>
       </NavLink>
-      <NavLink to={ordersTo} className={() => `tab-link${ordersActive ? ' active' : ''}`}>
-        <OrdersIcon />
-        <span>Orders</span>
-      </NavLink>
-      <NavLink to={profileTo} className={() => `tab-link${profileActive ? ' active' : ''}`}>
+      <NavLink to={accountTo} className={() => `tab-link${accountActive ? ' active' : ''}`}>
         <ProfileIcon />
-        <span>Profile</span>
+        <span>{isAdmin ? 'Admin' : 'Account'}</span>
       </NavLink>
     </nav>
   );

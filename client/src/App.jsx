@@ -1,31 +1,28 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import MobileBottomNav from './components/MobileBottomNav.jsx';
 import Footer from './components/Footer.jsx';
+import WhatsAppFloat from './components/WhatsAppFloat.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 import Home from './pages/Home.jsx';
-import Shop from './pages/Shop.jsx';
-import ProductDetail from './pages/ProductDetail.jsx';
-import Cart from './pages/Cart.jsx';
-import Checkout from './pages/Checkout.jsx';
-import CheckoutCallback from './pages/CheckoutCallback.jsx';
-import OrderConfirmation from './pages/OrderConfirmation.jsx';
+import Styles from './pages/Styles.jsx';
+import StyleDetail from './pages/StyleDetail.jsx';
+import RequestStyle from './pages/RequestStyle.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import NotFound from './pages/NotFound.jsx';
 import AccountLayout from './pages/account/AccountLayout.jsx';
 import AccountOverview from './pages/account/AccountOverview.jsx';
-import Orders from './pages/account/Orders.jsx';
-import OrderDetail from './pages/account/OrderDetail.jsx';
-import Purchases from './pages/account/Purchases.jsx';
-import Returns from './pages/account/Returns.jsx';
-import Wishlist from './pages/account/Wishlist.jsx';
 import AdminLayout from './pages/admin/AdminLayout.jsx';
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 import AdminProducts from './pages/admin/AdminProducts.jsx';
-import AdminOrders from './pages/admin/AdminOrders.jsx';
-import AdminExpenses from './pages/admin/AdminExpenses.jsx';
-import AdminEmails from './pages/admin/AdminEmails.jsx';
+import AdminRequests from './pages/admin/AdminRequests.jsx';
+import AdminSettings from './pages/admin/AdminSettings.jsx';
+
+function LegacyProductRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/style/${id}`} replace />;
+}
 
 export default function App() {
   return (
@@ -34,12 +31,19 @@ export default function App() {
       <main className="main">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/shop" element={<Shop />} />
-          <Route path="/product/:id" element={<ProductDetail />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/checkout/callback" element={<CheckoutCallback />} />
-          <Route path="/order/:id" element={<OrderConfirmation />} />
+          <Route path="/styles" element={<Styles />} />
+          <Route path="/style/:id" element={<StyleDetail />} />
+          <Route path="/request" element={<RequestStyle />} />
+          <Route path="/request/:id" element={<RequestStyle />} />
+
+          {/* Old shop routes now lead to the style gallery */}
+          <Route path="/shop" element={<Navigate to="/styles" replace />} />
+          <Route path="/product/:id" element={<LegacyProductRedirect />} />
+          <Route path="/cart" element={<Navigate to="/styles" replace />} />
+          <Route path="/checkout" element={<Navigate to="/styles" replace />} />
+          <Route path="/checkout/callback" element={<Navigate to="/styles" replace />} />
+          <Route path="/order/:id" element={<Navigate to="/styles" replace />} />
+
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
@@ -52,11 +56,7 @@ export default function App() {
             }
           >
             <Route index element={<AccountOverview />} />
-            <Route path="orders" element={<Orders />} />
-            <Route path="orders/:id" element={<OrderDetail />} />
-            <Route path="purchases" element={<Purchases />} />
-            <Route path="returns" element={<Returns />} />
-            <Route path="wishlist" element={<Wishlist />} />
+            <Route path="*" element={<Navigate to="/account" replace />} />
           </Route>
 
           <Route
@@ -68,16 +68,18 @@ export default function App() {
             }
           >
             <Route index element={<AdminDashboard />} />
-            <Route path="products" element={<AdminProducts />} />
-            <Route path="orders" element={<AdminOrders />} />
-            <Route path="expenses" element={<AdminExpenses />} />
-            <Route path="emails" element={<AdminEmails />} />
+            <Route path="products" element={<Navigate to="/admin/styles" replace />} />
+            <Route path="styles" element={<AdminProducts />} />
+            <Route path="requests" element={<AdminRequests />} />
+            <Route path="settings" element={<AdminSettings />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
+      <WhatsAppFloat />
       <MobileBottomNav />
     </div>
   );

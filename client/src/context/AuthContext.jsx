@@ -1,24 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, setToken, clearToken, getToken, setCartId } from '../api/client.js';
-import { useCart } from './CartContext.jsx';
+import { api, setToken, clearToken, getToken } from '../api/client.js';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const { refresh: refreshCart } = useCart();
 
-  const applyAuthResult = useCallback(
-    async (data) => {
-      if (data.token) setToken(data.token);
-      if (data.cartId) setCartId(data.cartId);
-      setUser(data.user);
-      await refreshCart();
-      return data.user;
-    },
-    [refreshCart]
-  );
+  const applyAuthResult = useCallback(async (data) => {
+    if (data.token) setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }, []);
 
   const refresh = useCallback(async () => {
     if (!getToken()) {
@@ -43,15 +36,8 @@ export function AuthProvider({ children }) {
     refresh();
   }, [refresh]);
 
-  const login = async (email, password) => {
-    const data = await api.login({ email, password });
-    return applyAuthResult(data);
-  };
-
-  const register = async (name, email, password) => {
-    const data = await api.register({ name, email, password });
-    return applyAuthResult(data);
-  };
+  const login = async (email, password) => applyAuthResult(await api.login({ email, password }));
+  const register = async (name, email, password) => applyAuthResult(await api.register({ name, email, password }));
 
   const logout = async () => {
     try {
@@ -61,19 +47,10 @@ export function AuthProvider({ children }) {
     }
     clearToken();
     setUser(null);
-    await refreshCart();
   };
 
   const value = useMemo(
-    () => ({
-      user,
-      loading,
-      isAdmin: user?.role === 'admin',
-      login,
-      register,
-      logout,
-      refresh,
-    }),
+    () => ({ user, loading, isAdmin: user?.role === 'admin', login, register, logout, refresh }),
     [user, loading, refresh]
   );
 
