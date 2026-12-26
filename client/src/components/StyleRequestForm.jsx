@@ -121,7 +121,7 @@ export default function StyleRequestForm({ style = null, allowPicker = false, st
         <label className="field">
           <span>Style</span>
           <select value={pickedId} onChange={(e) => setPickedId(e.target.value)}>
-            <option value="">Custom design (I have my own idea or a photo)</option>
+            <option value="">Custom design (my own idea or photo)</option>
             {styles.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}

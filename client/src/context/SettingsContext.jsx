@@ -1,11 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client.js';
 
-export const DEFAULT_BRAND = 'Tailor Studio';
+export const DEFAULT_BRAND = 'Vins Fashion';
+export const DEFAULT_TAGLINE = 'Bespoke tailoring, made to measure';
+const LEGACY_BRANDS = ['tailor studio', 'ng babies', 'atelier'];
+const LEGACY_TAGLINES = ['custom native wear, corporate wear and wedding outfits, sewn to your measurements'];
 
 const FALLBACK = {
   businessName: DEFAULT_BRAND,
-  tagline: 'Custom native wear, corporate wear and wedding outfits, sewn to your measurements',
+  tagline: DEFAULT_TAGLINE,
   whatsapp: '',
   location: '',
   instagram: '',
@@ -31,7 +34,14 @@ export function SettingsProvider({ children }) {
   const refresh = useCallback(async () => {
     try {
       const data = await api.getSettings();
-      setSettings({ ...FALLBACK, ...data, businessName: (data.businessName || '').trim() || DEFAULT_BRAND });
+      const rawName = (data.businessName || '').trim();
+      const rawTag = (data.tagline || '').trim();
+      setSettings({
+        ...FALLBACK,
+        ...data,
+        businessName: !rawName || LEGACY_BRANDS.includes(rawName.toLowerCase()) ? DEFAULT_BRAND : rawName,
+        tagline: !rawTag || LEGACY_TAGLINES.includes(rawTag.toLowerCase()) ? DEFAULT_TAGLINE : rawTag,
+      });
     } catch {
       /* keep fallback brand */
     } finally {
@@ -43,8 +53,8 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => {
     const brand = settings.businessName || DEFAULT_BRAND;
-    const title = `${brand} | Tailor for Native, Corporate & Wedding Outfits in Nigeria`;
-    const desc = `${brand}: a professional tailor in Nigeria sewing custom native wear, agbada, senator wear, ankara styles, corporate wear and wedding outfits to your measurements. Browse sample styles and request yours on WhatsApp.`;
+    const title = `${brand} | Bespoke Tailoring, Made to Measure in Nigeria`;
+    const desc = `${brand}: a premium Nigerian fashion house sewing bespoke native wear, agbada, senator wear, ankara styles, corporate wear and wedding outfits to your measurements. Browse sample styles and request yours on WhatsApp.`;
     document.title = title;
     setMeta('meta[name="description"]', 'content', desc);
     setMeta('meta[property="og:title"]', 'content', title);

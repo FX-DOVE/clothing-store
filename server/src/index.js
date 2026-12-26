@@ -1081,7 +1081,7 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Tailor Studio API listening on:`);
+  console.log(`Vins Fashion API listening on:`);
   console.log(`  - Local:   http://localhost:${PORT}`);
   console.log(`  - Network: http://192.168.1.125:${PORT}`);
 });

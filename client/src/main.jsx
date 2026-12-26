@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { SettingsProvider } from './context/SettingsContext.jsx';
 import './index.css';
+import './vins.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

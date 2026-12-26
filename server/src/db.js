@@ -14,8 +14,8 @@ const adapter = new FileSync(dbPath);
 const db = low(adapter);
 
 export const DEFAULT_SETTINGS = {
-  businessName: 'Tailor Studio',
-  tagline: 'Custom native wear, corporate wear and wedding outfits, sewn to your measurements',
+  businessName: 'Vins Fashion',
+  tagline: 'Bespoke tailoring, made to measure',
   whatsapp: '',
   location: '',
   instagram: '',
@@ -91,6 +91,16 @@ export function ensureSeeded(products, categories, seedUsers = [], catalogVersio
   if (!db.has('payments').value()) db.set('payments', []).write();
   if (!db.has('users').value()) db.set('users', seedUsers).write();
   if (!db.has('requests').value()) db.set('requests', []).write();
+  // Rebrand: replace the old placeholder business name with Vins Fashion.
+  const currentSettings = db.get('settings').value() || {};
+  const legacyNames = ['', 'tailor studio', 'ng babies', 'atelier'];
+  if (legacyNames.includes(String(currentSettings.businessName || '').trim().toLowerCase())) {
+    db.set('settings.businessName', 'Vins Fashion').write();
+  }
+  const legacyTaglines = ['', 'custom native wear, corporate wear and wedding outfits, sewn to your measurements'];
+  if (legacyTaglines.includes(String(currentSettings.tagline || '').trim().toLowerCase())) {
+    db.set('settings.tagline', 'Bespoke tailoring, made to measure').write();
+  }
 }
 
 export function forceSeed(products, categories, seedUsers = []) {

@@ -1,7 +1,8 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
+import Logo from './Logo.jsx';
 
 function MenuIcon({ open = false }) {
   if (open) {
@@ -36,6 +37,10 @@ export default function Header() {
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const onStyles = location.pathname === '/styles';
+  const activeCat = onStyles ? new URLSearchParams(location.search).get('category') || '' : null;
+  const catClass = (cat) => `nav-link${activeCat === cat ? ' active' : ''}`;
 
   useEffect(() => {
     const onDoc = (e) => {
@@ -74,17 +79,17 @@ export default function Header() {
           <MenuIcon open={menuOpen} />
         </button>
 
-        <Link to="/" className="logo" onClick={close}>
-          {brand}
+        <Link to="/" className="logo" onClick={close} aria-label={`${brand} home`}>
+          <Logo variant="responsive" alt={brand} />
         </Link>
 
         <nav className={`nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Primary">
           <NavLink to="/" end onClick={close}>Home</NavLink>
-          <NavLink to="/styles" onClick={close}>All Styles</NavLink>
-          <NavLink to="/styles?category=men" onClick={close}>Men</NavLink>
-          <NavLink to="/styles?category=women" onClick={close}>Women</NavLink>
-          <NavLink to="/styles?category=traditional" onClick={close}>Traditional</NavLink>
-          <NavLink to="/styles?category=corporate" onClick={close}>Corporate</NavLink>
+          <Link to="/styles" onClick={close} className={catClass('')}>All Styles</Link>
+          <Link to="/styles?category=men" onClick={close} className={catClass('men')}>Men</Link>
+          <Link to="/styles?category=women" onClick={close} className={catClass('women')}>Women</Link>
+          <Link to="/styles?category=traditional" onClick={close} className={catClass('traditional')}>Traditional</Link>
+          <Link to="/styles?category=corporate" onClick={close} className={catClass('corporate')}>Corporate</Link>
           <NavLink to="/request" onClick={close}>Request a Style</NavLink>
         </nav>
 

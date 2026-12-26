@@ -64,7 +64,7 @@ export default function AdminSettings() {
       <form className="panel" onSubmit={onSubmit}>
         <label className="field">
           <span>Business name</span>
-          <input name="businessName" value={form.businessName} onChange={onChange} placeholder="Tailor Studio" />
+          <input name="businessName" value={form.businessName} onChange={onChange} placeholder="Vins Fashion" />
         </label>
         <label className="field">
           <span>Tagline</span>

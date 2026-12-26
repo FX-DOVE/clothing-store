@@ -5,7 +5,7 @@ export default function AdminLayout() {
     <div className="page admin-page">
       <div className="account-header">
         <p className="eyebrow">Admin</p>
-        <h1>Tailor dashboard</h1>
+        <h1>Vins Fashion dashboard</h1>
       </div>
       <div className="account-layout">
         <nav className="account-nav" aria-label="Admin">

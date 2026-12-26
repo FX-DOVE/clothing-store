@@ -1,4 +1,4 @@
-// Tailor Studio sample style gallery (catalog version: tailor-v1)
+// Vins Fashion sample style gallery (catalog version: tailor-v1)
 // Images: free-license photos from Pexels (Pexels license), each checked to show the garment.
 export const CATALOG_VERSION = 'tailor-v1';
 
@@ -36,7 +36,7 @@ export const products = [
   {
     id: 't1',
     name: "Embroidered Agbada Set",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'men',
     tags: ["traditional","men"],
     price: 85000,
@@ -50,7 +50,7 @@ export const products = [
   {
     id: 't2',
     name: "Burgundy Agbada with Cap",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'men',
     tags: ["traditional","men"],
     price: 95000,
@@ -64,7 +64,7 @@ export const products = [
   {
     id: 't3',
     name: "Senator Native Wear",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'men',
     tags: ["men","corporate"],
     price: 45000,
@@ -78,7 +78,7 @@ export const products = [
   {
     id: 't4',
     name: "Long Sleeve Kaftan",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'men',
     tags: ["men","traditional"],
     price: 35000,
@@ -92,7 +92,7 @@ export const products = [
   {
     id: 't5',
     name: "Sky Blue Senator Set",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'men',
     tags: ["men","traditional"],
     price: 50000,
@@ -106,7 +106,7 @@ export const products = [
   {
     id: 't6',
     name: "Classic Native Two-Piece",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'men',
     tags: ["men"],
     price: 30000,
@@ -120,7 +120,7 @@ export const products = [
   {
     id: 't7',
     name: "Patterned Native Top and Trousers",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'men',
     tags: ["men","traditional"],
     price: 40000,
@@ -134,7 +134,7 @@ export const products = [
   {
     id: 't8',
     name: "Tailored Two-Piece Suit",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'men',
     tags: ["corporate","men"],
     price: 70000,
@@ -148,7 +148,7 @@ export const products = [
   {
     id: 't9',
     name: "Ankara Print Shirt",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'men',
     tags: ["men"],
     price: 18000,
@@ -162,7 +162,7 @@ export const products = [
   {
     id: 't10',
     name: "Ankara Fitted Gown",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'women',
     tags: ["women","traditional"],
     price: 45000,
@@ -176,7 +176,7 @@ export const products = [
   {
     id: 't11',
     name: "Iro and Buba with Gele",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'women',
     tags: ["traditional","women"],
     price: 55000,
@@ -190,7 +190,7 @@ export const products = [
   {
     id: 't12',
     name: "Ankara Wrapper Set",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'women',
     tags: ["traditional","women"],
     price: 50000,
@@ -204,7 +204,7 @@ export const products = [
   {
     id: 't13',
     name: "Ankara Peplum Top and Skirt",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'women',
     tags: ["women","traditional"],
     price: null,
@@ -218,7 +218,7 @@ export const products = [
   {
     id: 't14',
     name: "Traditional Bridal Attire",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'women',
     tags: ["traditional","women"],
     price: null,
@@ -232,7 +232,7 @@ export const products = [
   {
     id: 't15',
     name: "Evening Gown",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'women',
     tags: ["women"],
     price: 60000,
@@ -246,7 +246,7 @@ export const products = [
   {
     id: 't16',
     name: "Corporate Dress and Blazer",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'women',
     tags: ["corporate","women"],
     price: 55000,
@@ -260,7 +260,7 @@ export const products = [
   {
     id: 't17',
     name: "Ankara Maxi Dress",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'women',
     tags: ["women"],
     price: 35000,
@@ -274,7 +274,7 @@ export const products = [
   {
     id: 't18',
     name: "Kids Traditional Outfit",
-    brand: 'Tailor Studio',
+    brand: 'Vins Fashion',
     category: 'kids',
     tags: ["kids","traditional"],
     price: 15000,
